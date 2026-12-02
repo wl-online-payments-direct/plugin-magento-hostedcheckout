@@ -64,6 +64,7 @@
                 <item name="bank_transfer" xsi:type="object">Worldline\HostedCheckout\Model\Config\PaymentAction\BankTransferHandler\Proxy</item>
                 <item name="linxo_connect" xsi:type="object">Worldline\HostedCheckout\Model\Config\PaymentAction\LinxoConnectHandler\Proxy</item>
                 <item name="illicado" xsi:type="object">Worldline\HostedCheckout\Model\Config\PaymentAction\IllicadoHandler\Proxy</item>
+                <item name="in3" xsi:type="object">Worldline\HostedCheckout\Model\Config\PaymentAction\In3Handler\Proxy</item>
             </argument>
         </arguments>
     </type>
@@ -109,6 +110,7 @@
             <argument name="customProcessorStrategies" xsi:type="array">
                 <item name="sepa_capture_strategy" xsi:type="object">Worldline\HostedCheckout\Model\Webhook\SepaCustomProcessorStrategy\Proxy</item>
                 <item name="linxo_connect_capture_strategy" xsi:type="object">Worldline\HostedCheckout\Model\Webhook\LinxoConnectCustomProcessorStrategy\Proxy</item>
+                <item name="in3_capture_strategy" xsi:type="object">Worldline\HostedCheckout\Model\Webhook\In3CustomProcessorStrategy\Proxy</item>
             </argument>
         </arguments>
     </type>

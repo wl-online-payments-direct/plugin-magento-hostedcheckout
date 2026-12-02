@@ -25,6 +25,8 @@ class OrderDataBuilder
 {
     public const ORDER_DATA = 'order_data';
 
+    private const FISCAL_NUMBER_MAX_LENGTH = 14;
+
     /**
      * @var ManagerInterface
      */
@@ -171,6 +173,72 @@ class OrderDataBuilder
         if ($paymentProductId === PaymentProductsDetailsInterface::MEALVOUCHERS_PRODUCT_ID) {
             $this->applyMealVoucherData($order, $quote);
         }
+
+        if ($paymentProductId === PaymentProductsDetailsInterface::IN3_PRODUCT_ID) {
+            $this->applyIn3Data($order, $quote);
+        }
+    }
+
+    /**
+     * Add the date of birth and the fiscal number of the customer when Magento has them
+     *
+     * A value that is already set (for example by an observer of the order data builder event) is kept.
+     *
+     * @param Order $order
+     * @param CartInterface $quote
+     */
+    private function applyIn3Data(Order $order, CartInterface $quote): void
+    {
+        $customer = $order->getCustomer();
+        if (!$customer) {
+            return;
+        }
+
+        $personalInformation = $customer->getPersonalInformation();
+        $dateOfBirth = $this->getCustomerDateOfBirth($quote);
+        if ($personalInformation && $dateOfBirth && !$personalInformation->getDateOfBirth()) {
+            $personalInformation->setDateOfBirth($dateOfBirth);
+        }
+
+        $fiscalNumber = $this->getCustomerFiscalNumber($quote);
+        if ($fiscalNumber && !$customer->getFiscalNumber()) {
+            $customer->setFiscalNumber($fiscalNumber);
+        }
+    }
+
+    /**
+     * Date of birth of the customer account in the YYYYMMDD format
+     *
+     * @param CartInterface $quote
+     * @return string|null
+     */
+    private function getCustomerDateOfBirth(CartInterface $quote): ?string
+    {
+        if (!preg_match('/^([1-9]\d{3})-(\d{2})-(\d{2})/', (string)$quote->getCustomerDob(), $date)) {
+            return null;
+        }
+
+        return $date[1] . $date[2] . $date[3];
+    }
+
+    /**
+     * VAT number of the billing address, otherwise Tax/VAT number of the customer account
+     *
+     * @param CartInterface $quote
+     * @return string|null
+     */
+    private function getCustomerFiscalNumber(CartInterface $quote): ?string
+    {
+        $fiscalNumber = trim((string)$quote->getBillingAddress()->getVatId());
+        if ($fiscalNumber === '') {
+            $fiscalNumber = trim((string)$quote->getCustomerTaxvat());
+        }
+
+        if ($fiscalNumber === '' || mb_strlen($fiscalNumber) > self::FISCAL_NUMBER_MAX_LENGTH) {
+            return null;
+        }
+
+        return $fiscalNumber;
     }
 
     private function applyLinxoConnectData(Order $order, CartInterface $quote): void

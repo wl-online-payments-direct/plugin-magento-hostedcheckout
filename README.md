@@ -17,6 +17,12 @@ This solution is also included into:
 
 ### Change log:
 
+### 1.63.0
+- Added: MB Way payment method
+- Added: in3 payment method
+- Added: Dankort payment method
+- Added: Discover payment method
+
 ### 1.62.0
 - Added: PostFinance Pay payment method
 
