@@ -1,1 +1,1 @@
-Built from Worldline-Plugins/plugin-magento-hostedcheckout-PRE-RELEASE@1.63.0 on Wed Dec  2 15:04:27 UTC 2026
+Built from Worldline-Plugins/plugin-magento-hostedcheckout-PRE-RELEASE@1.63.0 on Wed Dec  2 15:14:25 UTC 2026
