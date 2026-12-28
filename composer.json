@@ -1,17 +1,17 @@
 {
     "name": "worldline/module-magento-payment-hosted-checkout",
-    "description": "Worldline Online Payments",
+    "description": "Worldline GoPay",
     "require": {
         "php": ">=7.3",
         "ext-json": "*",
-        "worldline/module-magento-payment-core": "2.62.0"
+        "worldline/module-magento-payment-core": "2.63.0"
     },
     "type": "magento2-module",
-    "version": "1.63.0",
+    "version": "1.64.0",
     "license": ["MIT"],
     "authors": [
         {
-            "name": "Worldline Online Payments",
+            "name": "Worldline GoPay",
             "homepage": "https://worldline.com/"
         }
     ],

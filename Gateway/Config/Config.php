@@ -21,7 +21,6 @@ class Config extends PaymentGatewayConfig
     public const KEY_ACTIVE = 'active';
     public const KEY_CART_LINES = 'cart_lines';
     public const ENABLE_GROUP_CARDS = 'enable_group_cards';
-    public const ONEY_PAYMENT_OPTION = 'oney3x4x_payment_option';
     public const ALLOW_ATTEMPTS = 'allow_attempts';
     public const SESSION_TIMEOUT = 'session_timeout';
 
@@ -30,6 +29,7 @@ class Config extends PaymentGatewayConfig
 
     public const BANK_TRANSFER_MODE = 'bank_transfer_mode';
     public const SHOW_RESULT_PAGE = 'show_result_page';
+    public const CVCO_ADJUSTABLE_AMOUNT = 'cvco_adjustable_amount';
 
     public const VAULT_PATH = 'payment/worldline_hosted_checkout_vault/active';
 
@@ -91,11 +91,6 @@ class Config extends PaymentGatewayConfig
         return (bool) $this->getValue(self::ENABLE_GROUP_CARDS, $storeId);
     }
 
-    public function getOneyPaymentOption(?int $storeId = null): string
-    {
-        return (string) $this->getValue(self::ONEY_PAYMENT_OPTION, $storeId);
-    }
-
     public function getAllowedAttempts(?int $storeId = null): int
     {
         return (int) $this->getValue(self::ALLOW_ATTEMPTS, $storeId);
@@ -114,6 +109,11 @@ class Config extends PaymentGatewayConfig
     public function isShowResultPageEnabled(?int $storeId = null): bool
     {
         return (bool) $this->getValue(self::SHOW_RESULT_PAGE, $storeId);
+    }
+
+    public function isCvcoAdjustableAmount(?int $storeId = null): bool
+    {
+        return (bool) $this->getValue(self::CVCO_ADJUSTABLE_AMOUNT, $storeId);
     }
 
     public function isVaultActive(?int $storeId = null): bool

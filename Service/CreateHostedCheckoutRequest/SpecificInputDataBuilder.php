@@ -21,6 +21,20 @@ use Worldline\PaymentCore\Api\Data\PaymentProductsDetailsInterface;
 
 class SpecificInputDataBuilder
 {
+    /**
+     * Not offered on the Hosted Checkout page: Meal Vouchers, and Oney, which needs data this request does not carry
+     */
+    public const EXCLUDED_PRODUCT_IDS = [
+        PaymentProductsDetailsInterface::MEALVOUCHERS_PRODUCT_ID,
+        PaymentProductsDetailsInterface::ONEY_3X_PRODUCT_ID,
+        PaymentProductsDetailsInterface::ONEY_4X_PRODUCT_ID,
+        PaymentProductsDetailsInterface::ONEY_3X_4X_PRODUCT_ID,
+        PaymentProductsDetailsInterface::ONEY_3X_4X_LEGACY_PRODUCT_ID,
+        PaymentProductsDetailsInterface::ONEY_3X_LEGACY_PRODUCT_ID,
+        PaymentProductsDetailsInterface::ONEY_4X_LEGACY_PRODUCT_ID,
+        PaymentProductsDetailsInterface::CHEQUE_VACANCES_CONNECT_LEGACY_PRODUCT_ID,
+    ];
+
     public const HOSTED_CHECKOUT_SPECIFIC_INPUT = 'hosted_checkout_specific_input';
     public const RETURN_URL = 'wl_hostedcheckout/returns/returnUrl';
     public const NO_TOKENIZATION = 'noTokenization';
@@ -120,7 +134,7 @@ class SpecificInputDataBuilder
 
         /** @var PaymentProductFilter $paymentProductFilterMealVoucher */
         $paymentProductFilterMealVoucher = $this->paymentProductFilterFactory->create();
-        $paymentProductFilterMealVoucher->setProducts([PaymentProductsDetailsInterface::MEALVOUCHERS_PRODUCT_ID]);
+        $paymentProductFilterMealVoucher->setProducts(self::EXCLUDED_PRODUCT_IDS);
 
         /** @var PaymentProductFiltersHostedCheckout $paymentProductFiltersHC */
         $paymentProductFiltersHC = $this->paymentProductFiltersHCFactory->create();

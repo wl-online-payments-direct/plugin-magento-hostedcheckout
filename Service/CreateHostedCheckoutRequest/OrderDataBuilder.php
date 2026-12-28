@@ -28,6 +28,15 @@ class OrderDataBuilder
     private const FISCAL_NUMBER_MAX_LENGTH = 14;
 
     /**
+     * Oney refuses a payment without the shopping cart, so it is sent even when cart lines are disabled
+     */
+    private const ALWAYS_WITH_CART_PRODUCT_IDS = [
+        PaymentProductsDetailsInterface::ONEY_3X_PRODUCT_ID,
+        PaymentProductsDetailsInterface::ONEY_4X_PRODUCT_ID,
+        PaymentProductsDetailsInterface::ONEY_3X_4X_PRODUCT_ID,
+    ];
+
+    /**
      * @var ManagerInterface
      */
     private $eventManager;
@@ -109,7 +118,9 @@ class OrderDataBuilder
         $this->applyPaymentProductData($quote, $order);
         $this->applyDescriptor($quote, $order, $storeId);
 
-        if (!$config || !method_exists($config, 'isCartLines') || !$config->isCartLines($storeId)) {
+        if (!$this->isCartRequired($quote)
+            && (!$config || !method_exists($config, 'isCartLines') || !$config->isCartLines($storeId))
+        ) {
             return $order;
         }
 
@@ -147,6 +158,19 @@ class OrderDataBuilder
         $references = $order->getReferences() ?? new OrderReferences();
         $references->setDescriptor($descriptor);
         $order->setReferences($references);
+    }
+
+    /**
+     * Whether the selected payment product cannot be paid without the shopping cart
+     *
+     * @param CartInterface $quote
+     * @return bool
+     */
+    private function isCartRequired(CartInterface $quote): bool
+    {
+        $paymentProductId = (int)$quote->getPayment()->getAdditionalInformation('selected_payment_product');
+
+        return in_array($paymentProductId, self::ALWAYS_WITH_CART_PRODUCT_IDS, true);
     }
 
     /**

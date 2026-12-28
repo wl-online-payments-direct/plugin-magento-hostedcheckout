@@ -8,13 +8,14 @@ use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
 use Worldline\HostedCheckout\Service\HostedCheckout\CreateHostedCheckoutRequestBuilder;
 use Worldline\HostedCheckout\Ui\ConfigProvider;
+use Worldline\PaymentCore\Api\Data\PaymentProductsDetailsInterface;
 use Worldline\PaymentCore\Api\QuoteResourceInterface;
 use Worldline\PaymentCore\Api\Test\Infrastructure\ServiceStubSwitcherInterface;
 
 /**
- * Test case for configuration "Oney3x4x payment option"
+ * Oney is not offered on the Hosted Checkout page and the Hosted Checkout request carries no Oney payment option
  */
-class Oney3x4xPaymentOptionTest extends TestCase
+class OneyExcludedFromHostedCheckoutTest extends TestCase
 {
     /**
      * @var QuoteResourceInterface
@@ -44,22 +45,30 @@ class Oney3x4xPaymentOptionTest extends TestCase
      * @magentoConfigFixture default/currency/options/default EUR
      * @magentoConfigFixture default/sales_email/general/async_sending 0
      * @magentoConfigFixture current_store payment/worldline_hosted_checkout/active 1
-     * @magentoConfigFixture current_store payment/worldline_hosted_checkout/oney3x4x_payment_option W3999
      * @magentoConfigFixture current_store payment/worldline_hosted_checkout/payment_action authorize
      * @magentoConfigFixture current_store payment/worldline_hosted_checkout/authorization_mode final
      * @magentoConfigFixture current_store worldline_connection/webhook/key test-X-Gcs-Keyid
      * @magentoConfigFixture current_store worldline_connection/webhook/secret_key test-X-Gcs-Signature
      */
-    public function testOneyPaymentOption(): void
+    public function testOneyIsExcluded(): void
     {
         $quote = $this->getQuote();
         $quote->getPayment()->setMethod(ConfigProvider::HC_CODE);
 
         $request = $this->createRequestBuilder->build($quote);
-        $redirectPaymentMethodSI = $request->getRedirectPaymentMethodSpecificInput();
+        $excludedProducts = $request->getHostedCheckoutSpecificInput()
+            ->getPaymentProductFilters()
+            ->getExclude()
+            ->getProducts();
 
-        $this->assertTrue($redirectPaymentMethodSI->getRequiresApproval());
-        $this->assertEquals('W3999', $redirectPaymentMethodSI->getPaymentOption());
+        $this->assertContains(PaymentProductsDetailsInterface::MEALVOUCHERS_PRODUCT_ID, $excludedProducts);
+        $this->assertContains(PaymentProductsDetailsInterface::ONEY_3X_PRODUCT_ID, $excludedProducts);
+        $this->assertContains(PaymentProductsDetailsInterface::ONEY_4X_PRODUCT_ID, $excludedProducts);
+        $this->assertContains(PaymentProductsDetailsInterface::ONEY_3X_4X_PRODUCT_ID, $excludedProducts);
+        $this->assertContains(PaymentProductsDetailsInterface::ONEY_3X_4X_LEGACY_PRODUCT_ID, $excludedProducts);
+        $this->assertContains(PaymentProductsDetailsInterface::ONEY_3X_LEGACY_PRODUCT_ID, $excludedProducts);
+        $this->assertContains(PaymentProductsDetailsInterface::ONEY_4X_LEGACY_PRODUCT_ID, $excludedProducts);
+        $this->assertNull($request->getRedirectPaymentMethodSpecificInput()->getPaymentOption());
     }
 
     private function getQuote(): CartInterface

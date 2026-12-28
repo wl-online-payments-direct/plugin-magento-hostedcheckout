@@ -65,6 +65,8 @@
                 <item name="linxo_connect" xsi:type="object">Worldline\HostedCheckout\Model\Config\PaymentAction\LinxoConnectHandler\Proxy</item>
                 <item name="illicado" xsi:type="object">Worldline\HostedCheckout\Model\Config\PaymentAction\IllicadoHandler\Proxy</item>
                 <item name="in3" xsi:type="object">Worldline\HostedCheckout\Model\Config\PaymentAction\In3Handler\Proxy</item>
+                <item name="blik" xsi:type="object">Worldline\HostedCheckout\Model\Config\PaymentAction\BlikHandler\Proxy</item>
+                <item name="oney" xsi:type="object">Worldline\HostedCheckout\Model\Config\PaymentAction\OneyHandler\Proxy</item>
             </argument>
         </arguments>
     </type>

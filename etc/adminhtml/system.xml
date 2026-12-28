@@ -208,14 +208,6 @@
                         <field id="active">1</field>
                     </depends>
                 </field>
-                <field id="oney3x4x_payment_option" translate="label tooltip" type="text" sortOrder="250" showInDefault="1" showInWebsite="1">
-                    <label>Oney3x4x payment option</label>
-                    <config_path>payment/worldline_hosted_checkout/oney3x4x_payment_option</config_path>
-                    <depends>
-                        <field id="active">1</field>
-                    </depends>
-                    <tooltip>Configure your payment option as defined on your Oney 3x4x contract. You can find the value directly from your Oney interface.</tooltip>
-                </field>
                 <field id="allow_attempts" translate="label comment tooltip" type="text" sortOrder="260" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Allowed Number Of Payment Attempts</label>
                     <validate>validate-digits validate-digits-range digits-range-1-10</validate>
@@ -251,6 +243,15 @@
                     <source_model>Worldline\PaymentCore\Model\Config\Source\BankTransferModes</source_model>
                     <config_path>payment/worldline_hosted_checkout/bank_transfer_mode</config_path>
                     <tooltip><![CDATA[Select which modes of bank transfer you want to allow.'Instant Payments Only' : Receive transfer confirmation within 20 minutes. Limits customer bank choices to only those supporting instant payments.'Standard & Instant Payments' : Accept transfers from all banks. Broader customer bank choice but it can take up to 96 hours for transfer confirmation.]]></tooltip>
+                    <depends>
+                        <field id="active">1</field>
+                    </depends>
+                </field>
+                <field id="cvco_adjustable_amount" translate="label tooltip" type="select" sortOrder="290" showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Allow CVCO amount adjustment</label>
+                    <tooltip>Enable this option if you wish to allow your customers to change, in their CV Connect app, the amount to be paid using Chèque-Vacances Connect</tooltip>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>payment/worldline_hosted_checkout/cvco_adjustable_amount</config_path>
                     <depends>
                         <field id="active">1</field>
                     </depends>

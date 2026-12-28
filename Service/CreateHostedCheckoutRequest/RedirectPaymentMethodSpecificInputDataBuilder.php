@@ -7,7 +7,7 @@ use Magento\Quote\Api\Data\CartInterface;
 use OnlinePayments\Sdk\Domain\RedirectPaymentMethodSpecificInput;
 use OnlinePayments\Sdk\Domain\RedirectPaymentMethodSpecificInputFactory;
 use OnlinePayments\Sdk\Domain\RedirectPaymentProduct5408SpecificInputFactory;
-use OnlinePayments\Sdk\Domain\RedirectPaymentProduct5403SpecificInputFactory;
+use OnlinePayments\Sdk\Domain\RedirectPaymentProduct5412SpecificInputFactory;
 use OnlinePayments\Sdk\Domain\RedirectPaymentProduct3112SpecificInputFactory;
 use OnlinePayments\Sdk\Domain\RedirectPaymentProduct5300SpecificInputFactory;
 use Worldline\HostedCheckout\Gateway\Config\Config;
@@ -31,10 +31,7 @@ class RedirectPaymentMethodSpecificInputDataBuilder
      */
     private $paymentProduct5408SIFactory;
 
-    /**
-     * @var RedirectPaymentProduct5403SpecificInputFactory
-     */
-    private $paymentProduct5403SIFactory;
+    private $paymentProduct5412SIFactory;
 
     /**
      * @var RedirectPaymentProduct5300SpecificInputFactory
@@ -50,14 +47,14 @@ class RedirectPaymentMethodSpecificInputDataBuilder
         Config                                         $config,
         RedirectPaymentMethodSpecificInputFactory      $redirectPaymentMethodSpecificInputFactory,
         RedirectPaymentProduct5408SpecificInputFactory $paymentProduct5408SIFactory,
-        RedirectPaymentProduct5403SpecificInputFactory $paymentProduct5403SIFactory,
+        RedirectPaymentProduct5412SpecificInputFactory $paymentProduct5412SIFactory,
         RedirectPaymentProduct5300SpecificInputFactory $paymentProduct5300SIFactory,
         RedirectPaymentProduct3112SpecificInputFactory $paymentProduct3112SIFactory
     ) {
         $this->config = $config;
         $this->redirectPaymentMethodSpecificInputFactory = $redirectPaymentMethodSpecificInputFactory;
         $this->paymentProduct5408SIFactory = $paymentProduct5408SIFactory;
-        $this->paymentProduct5403SIFactory = $paymentProduct5403SIFactory;
+        $this->paymentProduct5412SIFactory = $paymentProduct5412SIFactory;
         $this->paymentProduct5300SIFactory = $paymentProduct5300SIFactory;
         $this->paymentProduct3112SIFactory = $paymentProduct3112SIFactory;
     }
@@ -71,7 +68,8 @@ class RedirectPaymentMethodSpecificInputDataBuilder
         $authMode = $this->config->getAuthorizationMode($storeId);
         if ($paymentProductId &&
             (
-                $paymentProductId === PaymentProductsDetailsInterface::CHEQUE_VACANCES_CONNECT_PRODUCT_ID
+                ($paymentProductId === PaymentProductsDetailsInterface::CHEQUE_VACANCES_CONNECT_PRODUCT_ID
+                    && $this->config->isCvcoAdjustableAmount($storeId))
                 || $paymentProductId === PaymentProductsDetailsInterface::MEALVOUCHERS_PRODUCT_ID
                 || $paymentProductId === PaymentProductsDetailsInterface::PLEDG_PRODUCT_ID
                 || $paymentProductId === PaymentProductsDetailsInterface::LINXO_CONNECT_PRODUCT_ID
@@ -81,15 +79,14 @@ class RedirectPaymentMethodSpecificInputDataBuilder
         } else {
             $redirectPaymentMethodSpecificInput->setRequiresApproval($authMode !== Config::AUTHORIZATION_MODE_SALE);
         }
-        $redirectPaymentMethodSpecificInput->setPaymentOption($this->config->getOneyPaymentOption($storeId));
 
         $paymentProduct5408SI = $this->paymentProduct5408SIFactory->create();
         $paymentProduct5408SI->setInstantPaymentOnly($this->config->getBankTransferMode($storeId));
         $redirectPaymentMethodSpecificInput->setPaymentProduct5408SpecificInput($paymentProduct5408SI);
 
-        $paymentProduct5403SI = $this->paymentProduct5403SIFactory->create();
-        $paymentProduct5403SI->setCompleteRemainingPaymentAmount(true);
-        $redirectPaymentMethodSpecificInput->setPaymentProduct5403SpecificInput($paymentProduct5403SI);
+        $paymentProduct5412SI = $this->paymentProduct5412SIFactory->create();
+        $paymentProduct5412SI->setAdjustableAmount($this->config->isCvcoAdjustableAmount($storeId));
+        $redirectPaymentMethodSpecificInput->setPaymentProduct5412SpecificInput($paymentProduct5412SI);
 
         $paymentProduct5300SI = $this->paymentProduct5300SIFactory->create();
         $redirectPaymentMethodSpecificInput->setPaymentProduct5300SpecificInput($paymentProduct5300SI);
